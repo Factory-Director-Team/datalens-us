@@ -9,7 +9,21 @@ import {getTestDsnList} from '../tests/int/db';
 import Utils from '../utils';
 import {isTrueArg} from '../utils/env-utils';
 
+import {requestTransaction} from './project-isolation';
+
 export class Model extends getModel({cancelOnTimeout: true, useLimitInFirst: true}) {
+    static get primary() {
+        return requestTransaction.getStore() ?? super.primary;
+    }
+    static get replica() {
+        return requestTransaction.getStore() ?? super.replica;
+    }
+    get primary() {
+        return Model.primary;
+    }
+    get replica() {
+        return Model.replica;
+    }
     static DEFAULT_QUERY_TIMEOUT = DEFAULT_QUERY_TIMEOUT;
     static readonly __dbBrand = 'main' as const;
 }
@@ -62,7 +76,7 @@ export function initDB(nodekit: NodeKit) {
     });
 
     async function getId() {
-        const queryResult = await db.primary.raw('select get_id() as id');
+        const queryResult = await Model.primary.raw('select get_id() as id');
         return queryResult.rows[0].id;
     }
 

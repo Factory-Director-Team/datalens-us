@@ -2,6 +2,7 @@ import {AppError} from '@gravity-ui/nodekit';
 
 import {Model} from '../..';
 import {
+    AccessServicePermissionDeniedError,
     IncorrectLinkError,
     SyncLinksFailedError,
     UsValidationError,
@@ -41,6 +42,13 @@ class Links extends Model {
                 return null;
             }
 
+            // Project RLS checks the source at COMMIT. It may not yet exist during
+            // graph creation, so do not read these rows back via RETURNING.
+            if (ctx.config.multitenant) {
+                await (trxOverride ?? Links.primary)('links').insert(dbLinks);
+                return dbLinks;
+            }
+
             const result = await Links.query(trxOverride).upsertGraph(dbLinks, {
                 insertMissing: true,
             });
@@ -51,6 +59,9 @@ class Links extends Model {
         } catch (error) {
             ctx.logError('SYNC_LINKS_FAILED', error);
 
+            if (ctx.config.multitenant && (error as {code?: string})?.code === '42501') {
+                throw new AccessServicePermissionDeniedError();
+            }
             if (AppError.isAppError(error)) {
                 throw error;
             }

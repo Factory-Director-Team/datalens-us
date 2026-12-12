@@ -45,8 +45,8 @@ export const lockEntry = async (
 
     let result: InstanceType<typeof Lock> | undefined;
 
-    try {
-        result = await Lock.query(getPrimary())
+    const insert = (target: ReturnType<typeof getPrimary>) =>
+        Lock.query(target)
             .insert({
                 [LockColumn.EntryId]: entryId,
                 [LockColumn.LockToken]: lockToken,
@@ -55,6 +55,13 @@ export const lockEntry = async (
             })
             .returning('*')
             .timeout(Lock.DEFAULT_QUERY_TIMEOUT);
+    try {
+        const primary = getPrimary();
+        // The exclusion violation below is expected. Roll back to a savepoint
+        // before resolving a conflict inside the outer project transaction.
+        result = ctx.config.multitenant
+            ? await primary.transaction(async (trx) => insert(trx))
+            : await insert(primary);
     } catch (error) {
         if (!(error instanceof DBError)) {
             throw error;

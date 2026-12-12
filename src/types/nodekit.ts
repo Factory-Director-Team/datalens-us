@@ -10,6 +10,7 @@ export interface PlatformAppConfig {
     dynamicFeaturesEndpoint?: string;
 
     multitenant: boolean;
+    projectIds: string[];
     dlsEnabled: boolean;
     tenantIdOverride?: string;
 

@@ -16,6 +16,7 @@ import {
     waitDatabase,
 } from './components/middlewares';
 import {appAuth} from './components/auth/middlewares/app-auth';
+import {projectRoute} from './components/auth/project-route';
 import {AppEnv} from './const';
 import {registry} from './registry';
 import {setRegistryToContext} from './registry/utils';
@@ -73,21 +74,26 @@ nodekit.config.appFinalErrorHandler = finalRequestHandler;
 
 const extendedRoutes = getRoutes(nodekit, {beforeAuth, afterAuth});
 
-const routes: AppRoutes = {};
-objectKeys(extendedRoutes).forEach((key) => {
-    const {route, features, ...params} = extendedRoutes[key];
-    if (
-        !Array.isArray(features) ||
-        features.every((feature) => isEnabledFeature(nodekit.ctx, feature))
-    ) {
-        routes[route] = {
-            ...params,
-            handlerName: extendedRoutes[key].handlerName ?? extendedRoutes[key].handler.name,
-            handler: registerApiRoute(extendedRoutes[key], nodekit),
-            manualDecodeId: extendedRoutes[key].handler.manualDecodeId,
-        };
-    }
-});
+export function createAppRoutes() {
+    const routes: AppRoutes = {};
+    objectKeys(extendedRoutes).forEach((key) => {
+        const {route, features, ...params} = extendedRoutes[key];
+        if (
+            !Array.isArray(features) ||
+            features.every((feature) => isEnabledFeature(nodekit.ctx, feature))
+        ) {
+            const handler = registerApiRoute(extendedRoutes[key], nodekit);
+            routes[route] = {
+                ...params,
+                handlerName: extendedRoutes[key].handlerName ?? extendedRoutes[key].handler.name,
+                handler: nodekit.config.multitenant ? projectRoute(key, handler) : handler,
+                manualDecodeId: extendedRoutes[key].handler.manualDecodeId,
+            };
+        }
+    });
+
+    return routes;
+}
 
 const {registerRoutes, getDocsHandler} = initSwagger({
     nodekit,
@@ -109,7 +115,7 @@ const {registerRoutes, getDocsHandler} = initSwagger({
     },
 });
 
-const app = new ExpressKit(nodekit, registerRoutes(routes, nodekit));
+const app = new ExpressKit(nodekit, registerRoutes(createAppRoutes(), nodekit));
 
 app.express.get('/ping', noStore, helpers.ping);
 app.express.get('/ping-db', noStore, helpers.pingDb);
