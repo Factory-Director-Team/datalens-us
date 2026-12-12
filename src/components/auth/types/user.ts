@@ -1,7 +1,9 @@
 import type {UserRole} from '../constants/role';
 import {ACCESS_TOKEN_TYPE} from '../constants/token';
+import type {Project} from '../project';
 
 type CtxUser = {
+    project?: Project;
     type: typeof ACCESS_TOKEN_TYPE.USER;
     userId: string;
     sessionId: string;

@@ -159,7 +159,9 @@ describe('Get public dashboard dependencies', () => {
 
     test('Does not expose a non-chart dependency (dataset) of the public dashboard (fails closed)', async () => {
         await authPrivateRoute(
-            request(app).get(routes.publicEntries(depDatasetId)).query({publicDashId: publicDashId}),
+            request(app)
+                .get(routes.publicEntries(depDatasetId))
+                .query({publicDashId: publicDashId}),
         ).expect(404);
     });
 });

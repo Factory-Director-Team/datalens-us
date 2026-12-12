@@ -110,8 +110,8 @@ export const Workbook: WorkbookConstructor<WorkbookInstance> = class Workbook im
             update: isEditorOrAdmin,
             copy: isEditorOrAdmin,
             move: isEditorOrAdmin,
-            publish: isEditorOrAdmin,
-            embed: isEditorOrAdmin,
+            publish: isEditorOrAdmin && !this.ctx.config.multitenant,
+            embed: isEditorOrAdmin && !this.ctx.config.multitenant,
             delete: isEditorOrAdmin,
             securityApprove: isEditorOrAdmin,
         };

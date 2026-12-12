@@ -1,6 +1,9 @@
 import {transaction} from 'objection';
 
-import {CollectionWithWorkbookTemplateCantBeDeletedError} from '../../../components/errors';
+import {
+    CollectionNotExistsError,
+    CollectionWithWorkbookTemplateCantBeDeletedError,
+} from '../../../components/errors';
 import {MainDbTransactionOrKnex} from '../../../db';
 import {CollectionModel, CollectionModelColumn} from '../../../db/models/new/collection';
 import {EntryColumn, Entry as EntryModel} from '../../../db/models/new/entry';
@@ -46,6 +49,10 @@ export const deleteCollections = async (
         {ctx, trx: getReplica(trx), skipCheckPermissions: true},
         {collectionIds},
     );
+
+    if (ctx.config.multitenant && collectionsInstances.length !== new Set(collectionIds).size) {
+        throw new CollectionNotExistsError();
+    }
 
     await Promise.all(
         collectionsInstances.map(async (collectionInstance) => {

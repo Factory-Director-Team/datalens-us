@@ -1,6 +1,9 @@
 import {transaction} from 'objection';
 
-import {WorkbookTemplateCantBeDeletedError} from '../../../components/errors';
+import {
+    WorkbookNotExistsError,
+    WorkbookTemplateCantBeDeletedError,
+} from '../../../components/errors';
 import {Entry, EntryColumn} from '../../../db/models/new/entry';
 import {WorkbookPermission} from '../../../entities/workbook';
 import {WorkbookInstance} from '../../../registry/plugins/common/entities/workbook/types';
@@ -49,6 +52,10 @@ export const deleteWorkbooks = async (
         {ctx, trx: getPrimary(trx), skipValidation: true, skipCheckPermissions: true},
         {workbookIds},
     );
+
+    if (ctx.config.multitenant && workbooks.length !== new Set(workbookIds).size) {
+        throw new WorkbookNotExistsError();
+    }
 
     const workbooksMap: Map<WorkbookInstance, string[]> = new Map();
 
