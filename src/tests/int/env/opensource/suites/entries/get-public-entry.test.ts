@@ -35,8 +35,6 @@ describe('Get public entry', () => {
     });
 
     test('Does not return an entry that is not public (fails closed)', async () => {
-        await authPrivateRoute(
-            request(app).get(routes.publicEntries(privateEntryId)),
-        ).expect(404);
+        await authPrivateRoute(request(app).get(routes.publicEntries(privateEntryId))).expect(404);
     });
 });

@@ -104,8 +104,14 @@ export const getEntry = async (
     const registry = ctx.get('registry');
     const {DLS} = registry.common.classes.get();
 
-    const {isPrivateRoute, user, onlyPublic: ctxOnlyPublic, onlyMirrored, isAuditRoute, tenantId} =
-        ctx.get('info');
+    const {
+        isPrivateRoute,
+        user,
+        onlyPublic: ctxOnlyPublic,
+        onlyMirrored,
+        isAuditRoute,
+        tenantId,
+    } = ctx.get('info');
 
     // A dedicated public-read route forces onlyPublic to guarantee only public entries are
     // returned regardless of the (trusted) caller — see ADR 0002 (US is the authoritative gate).

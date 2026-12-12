@@ -2,7 +2,7 @@ import {AppContext} from '@gravity-ui/nodekit';
 import {TransactionOrKnex} from 'objection';
 
 import {AccessServicePermissionDeniedError} from '../../../../components/errors';
-import {Entry as EntryModel, EntryColumn} from '../../../../db/models/new/entry';
+import {EntryColumn, Entry as EntryModel} from '../../../../db/models/new/entry';
 import {EntryScope} from '../../../../db/models/new/entry/types';
 import {Link, LinkColumn} from '../../../../db/models/new/link';
 import {WorkbookModel} from '../../../../db/models/new/workbook';
